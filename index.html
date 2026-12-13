@@ -34,7 +34,7 @@ img { max-width: 100%; }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 400 800; font-display: swap; src: url(fonts/inter-latin.woff2) format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 </style>
-<script>window.HANGAR_BUILD = "2026-12-12 22:54";</script>
+<script>window.HANGAR_BUILD = "2026-12-12 23:30";</script>
 <script src="platform.js"></script>
 </head>
 <body>
@@ -98,8 +98,9 @@ p { margin: 0; }
 .eyebrow {
   font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--gold);
 }
+/* Section headings: sentence case. Uppercase is kept only on the build placard (DESIGN.md). */
 .label {
-  font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-3);
+  font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--fg-2);
 }
 .muted { color: var(--fg-2); }
 .num { font-variant-numeric: tabular-nums; }
@@ -212,11 +213,15 @@ button.ai-badge { min-height: 36px; }
 .plate dt { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--fg-3); }
 .plate dd { margin: 2px 0 0; font-weight: 600; font-size: 16px; overflow-wrap: break-word; }
 .plate dd.code { font-family: var(--stencil); font-size: 26px; line-height: 1; letter-spacing: .06em; color: var(--fg); }
-.cards { display: grid; gap: 14px; }
-@media (min-width: 820px) { .cards { grid-template-columns: 1fr 1fr; align-items: start; } }
+/* second band of the placard: the modeller's own build */
+.placard-build { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+.placard-build h2 { font-size: 15px; font-weight: 600; color: var(--fg-2); }
+/* The real aircraft: read like a museum wall text, not a card */
+.didactic { padding: 10px 2px 4px; display: grid; gap: 14px; max-width: 64ch; }
+.didactic h2 { font-family: var(--display); font-size: 30px; font-weight: 800; line-height: 1; }
+.didactic .story { font-size: 17px; line-height: 1.65; color: var(--fg); white-space: pre-line; }
+.didactic .empty-note { color: var(--fg-2); font-size: 16px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px 20px; display: grid; gap: 12px; min-width: 0; }
-.card .story { font-size: 16px; line-height: 1.6; color: var(--fg); max-width: 62ch; white-space: pre-line; }
-.card .empty-note { color: var(--fg-3); font-size: 15px; }
 .compare { display: flex; align-items: center; gap: 14px; padding: 0; border: 0; background: none; text-align: left; }
 .compare img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line-2); flex: none; }
 .compare .c1 { color: var(--fg-2); font-size: 15px; }
@@ -334,7 +339,7 @@ legend { padding: 0; margin-bottom: 4px; }
 .field select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a9b0bb' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
 .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--gold); }
 .field.ai input, .field.ai textarea { border-color: var(--green-line); background: color-mix(in srgb, var(--card) 88%, #3fa060); }
-.field .tag { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--green); }
+.field .tag { font-size: 13px; font-weight: 600; color: var(--green); }
 .field .hint { font-size: 13px; color: var(--fg-3); }
 .two { display: grid; grid-template-columns: 1fr; gap: 14px; }
 @media (min-width: 520px) { .two { grid-template-columns: 1fr 1fr; } }
@@ -374,7 +379,11 @@ legend { padding: 0; margin-bottom: 4px; }
 .answer { font-size: 22px; font-weight: 700; padding-block: 16px 4px; }
 .answer.yes { color: var(--gold); }
 
-.profile-list { display: grid; gap: 14px; padding-block: 8px; }
+/* Settings: a grouped list. Sections are separated by hairlines, not boxed in cards. */
+.profile-list { display: grid; padding-block: 4px; }
+.profile-list > section { display: grid; gap: 12px; padding-block: 20px; border-top: 1px solid var(--line); min-width: 0; }
+.profile-list > section:first-child { border-top: 0; padding-top: 6px; }
+.profile-list > section > h2 { font-size: 19px; font-weight: 700; color: var(--fg); }
 
 /* Kits: stash + wishlist */
 .kit-switch { margin-top: 4px; }
@@ -390,7 +399,7 @@ legend { padding: 0; margin-bottom: 4px; }
 .kit-note { display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; text-align: left; color: var(--gold); font-size: 15px; font-weight: 600; min-height: 44px; }
 .kit-note .stage { width: 56px; flex: none; aspect-ratio: 4 / 3; border-radius: 8px; margin: 0; }
 .kit-note.plain { color: var(--fg-2); font-weight: 500; }
-.pri { flex: none; display: inline-block; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(233, 194, 122, .5); color: var(--gold); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; vertical-align: middle; }
+.pri { flex: none; display: inline-block; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(233, 194, 122, .5); color: var(--gold); font-size: 13px; font-weight: 600; vertical-align: middle; }
 .kit-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 /* Stash: the box photo leads each card (box art is landscape, so a wide frame) */
 .kit-main .stage, .kit-ph { aspect-ratio: 16 / 10; border-radius: 12px; margin-bottom: 8px; }
@@ -557,9 +566,9 @@ function kitLine(m) {
   const parts = [];
   if (m.kitBrand) parts.push(m.kitBrand);
   if (m.scale) parts.push(m.scale);
-  let s = parts.join(" · ");
+  let s = parts.join(" ");
   const no = realKitNo(m.kitNumber);
-  if (no) s += (s ? " · " : "") + "#" + no;
+  if (no) s += (s ? ", kit " : "Kit ") + no;
   return s;
 }
 function errCopy(e, what) {
@@ -707,7 +716,7 @@ function tileHTML(m) {
     <div class="meta">
       <div class="name">${esc(m.name || "Untitled build")}</div>
       <div class="sub">${esc(m.unit || m.airForce || " ")}</div>
-      <div class="scale">${esc([m.scale, m.kitBrand].filter(Boolean).join(" · ") || " ")}</div>
+      <div class="scale">${esc([m.kitBrand, m.scale].filter(Boolean).join(" ") || " ")}</div>
     </div>
   </button>`;
 }
@@ -746,8 +755,8 @@ function searchResultsHTML() {
           ${stageHTML(m)}
           <div style="min-width:0">
             <div class="name">${esc(m.name || "Untitled build")}</div>
-            <div class="sub">${esc([m.unit, m.codes && "Code " + m.codes].filter(Boolean).join(" · "))}</div>
-            <div class="sub">${esc(kitLine(m))}${m.finishedOn ? " · built " + esc(fmtMonth(m.finishedOn)) : ""}</div>
+            <div class="sub">${esc([m.unit, m.codes && (m.unit ? "code " : "Code ") + m.codes].filter(Boolean).join(", "))}</div>
+            <div class="sub">${esc(kitLine(m))}${m.finishedOn ? (kitLine(m) ? ", built " : "Built ") + esc(fmtMonth(m.finishedOn)) : ""}</div>
           </div>
         </button>`).join(""));
     if (wish.items.length) body += section(KINDS.wishlist.where, wish.items.map((k) => kitResultHTML("wishlist", k)).join(""));
@@ -789,26 +798,24 @@ function viewDetail() {
       <h1>${esc(m.name || "Untitled build")}</h1>
       ${m.unit ? `<p class="unit">${esc(m.unit)}</p>` : ""}
       ${plate.length ? `<dl class="plate">${plate.map(([k, v, cls]) => `<div><dt>${k}</dt><dd${cls ? ` class="${cls}"` : ""}>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
-    </section>
-    <div class="cards">
-      <section class="card" aria-labelledby="h-real">
-        <h2 class="label" id="h-real">The real aircraft</h2>
-        ${m.history ? `<p class="story">${esc(m.history)}</p>` : `<p class="empty-note">No history yet.${canEdit ? (AI_ENABLED ? " Tap Edit to have Claude fill it in, or write it yourself." : " Tap Edit to add the story of the real aircraft.") : ""}</p>`}
-        ${hasCut ? `<button class="compare" data-act="flip">
-          <img src="${esc(S.heroShowOriginal ? blobUrl(m.displayAssetId) : blobUrl(m.originalAssetId))}" alt="">
-          <span><span class="c1" style="display:block">${S.heroShowOriginal ? "Display image · tap to compare" : "Original photo · tap to compare"}</span><span class="c2" style="display:block">Background removed, your paint job untouched</span></span>
-        </button>` : m.originalAssetId ? `<div class="compare"><img src="${esc(blobUrl(m.originalAssetId))}" alt=""><span><span class="c1" style="display:block">Shown as photographed</span><span class="c2" style="display:block">Framed on the display stand</span></span></div>` : ""}
-      </section>
-      <section class="card" aria-labelledby="h-build">
-        <h2 class="label" id="h-build">Your build</h2>
+      <div class="placard-build">
+        <h2>Your build</h2>
         <dl class="rows" style="margin:0">
           <div class="row"><dt>Kit</dt><dd>${esc(kitLine(m) || "—")}</dd></div>
           <div class="row"><dt>Finished</dt><dd>${esc(fmtMonth(m.finishedOn) || "—")}</dd></div>
           <div class="row"><dt>Paints</dt><dd>${esc(m.paints || "—")}</dd></div>
         </dl>
         ${m.notes ? `<p class="notes"><b>Notes</b>${esc(m.notes)}</p>` : ""}
-      </section>
-    </div>
+      </div>
+    </section>
+    <section class="didactic" aria-labelledby="h-real">
+      <h2 id="h-real">The real aircraft</h2>
+      ${m.history ? `<p class="story">${esc(m.history)}</p>` : `<p class="empty-note">No history yet.${canEdit ? (AI_ENABLED ? " Tap Edit to have Claude fill it in, or write it yourself." : " Tap Edit to add the story of the real aircraft.") : ""}</p>`}
+      ${hasCut ? `<button class="compare" data-act="flip">
+        <img src="${esc(S.heroShowOriginal ? blobUrl(m.displayAssetId) : blobUrl(m.originalAssetId))}" alt="">
+        <span><span class="c1" style="display:block">${S.heroShowOriginal ? "Display image. Tap to compare." : "Original photo. Tap to compare."}</span><span class="c2" style="display:block">Background removed, your paint job untouched</span></span>
+      </button>` : ""}
+    </section>
     ${canEdit ? `<div class="detail-actions">
       <button class="btn" data-act="edit">${ICON.edit} Edit build</button>
       <button class="btn danger" data-act="delete">${ICON.trash} Delete</button>
@@ -820,11 +827,11 @@ function viewProfile() {
   const total = S.models.length;
   const scales = {};
   for (const m of S.models) if (m.scale) scales[m.scale] = (scales[m.scale] || 0) + 1;
-  const scaleLine = Object.entries(scales).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} (${n})`).join(" · ");
+  const scaleLine = Object.entries(scales).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} (${n})`).join(", ");
   return `<div class="page-head"><h1>Settings</h1></div>
     <div class="profile-list">
-      <section class="card">
-        <h2 class="label">Your collection</h2>
+      <section>
+        <h2>Your collection</h2>
         <dl class="rows" style="margin:0">
           <div class="row"><dt>Models built</dt><dd class="num">${total}</dd></div>
           <div class="row"><dt>Kits in stash</dt><dd class="num">${S.kits.stash.length}</dd></div>
@@ -832,8 +839,8 @@ function viewProfile() {
           ${scaleLine ? `<div class="row"><dt>By scale</dt><dd class="num">${esc(scaleLine)}</dd></div>` : ""}
         </dl>
       </section>
-      <section class="card">
-        <h2 class="label">Photos</h2>
+      <section>
+        <h2>Photos</h2>
         <div class="toggle-row">
           <div><div style="font-weight:600">Black background for every new photo</div><div class="muted" style="font-size:14px">Cuts the model out on this phone and puts it on black. Nothing is redrawn. The first one downloads a one-time 57 MB file, so use Wi-Fi.</div></div>
           <label class="switch"><input type="checkbox" id="auto-cut" ${auto ? "checked" : ""} aria-label="Black background for every new photo"><span></span></label>
@@ -841,12 +848,12 @@ function viewProfile() {
         <div id="usage" class="muted" style="font-size:14px">${S.assets ? "Checking storage…" : "Storage details appear when you can edit this hangar."}</div>
       </section>
       ${deviceCardsHTML()}
-      <section class="card">
-        <h2 class="label">Export</h2>
+      <section>
+        <h2>Export</h2>
         <div id="export-box">${exportCardHTML()}</div>
       </section>
-      <section class="card">
-        <h2 class="label">About</h2>
+      <section>
+        <h2>About</h2>
         <p class="muted">${PWA ? "My Hangar. Your builds are saved on this device only; keep a backup. Photos stay as you took them; removing the background never changes the model itself."
           : "My Hangar. Your builds are saved with this page on your Claude account. Photos stay as you took them; removing the background never changes the model itself."}</p>
         ${window.HANGAR_BUILD ? `<p class="muted num" style="font-size:14px">Version ${esc(window.HANGAR_BUILD)}</p>` : ""}
@@ -1195,7 +1202,7 @@ function updateDupes() {
   box.innerHTML = dupes.length ? `
     <div class="dupe" aria-live="polite">
       <strong>You've built ${dupes.length} of these</strong>
-      <div class="dupe-list">${dupes.slice(0, 12).map((m) => `<div class="dupe-item">${stageHTML(m)}<span>${esc(m.name)}${m.unit ? " · " + esc(m.unit) : ""}${m.scale ? " · " + esc(m.scale) : ""}</span></div>`).join("")}</div>
+      <div class="dupe-list">${dupes.slice(0, 12).map((m) => `<div class="dupe-item">${stageHTML(m)}<span>${esc(m.name)}${m.unit ? ", " + esc(m.unit) : ""}${m.scale ? ", " + esc(m.scale) : ""}</span></div>`).join("")}</div>
     </div>` : "";
 }
 
@@ -1808,7 +1815,7 @@ function updateKitDupes() {
   box.innerHTML = (built.length ? `
     <div class="dupe" aria-live="polite">
       <strong>You've built ${built.length} of these</strong>
-      <div class="dupe-list">${built.slice(0, 12).map((m) => `<div class="dupe-item">${stageHTML(m)}<span>${esc(m.name)}${m.unit ? " · " + esc(m.unit) : ""}${m.scale ? " · " + esc(m.scale) : ""}</span></div>`).join("")}</div>
+      <div class="dupe-list">${built.slice(0, 12).map((m) => `<div class="dupe-item">${stageHTML(m)}<span>${esc(m.name)}${m.unit ? ", " + esc(m.unit) : ""}${m.scale ? ", " + esc(m.scale) : ""}</span></div>`).join("")}</div>
     </div>` : "") + notes;
 }
 
@@ -2068,7 +2075,7 @@ async function exportPDF() {
     font("heavy", 46, [238, 240, 243]); doc.text("My Hangar", M, 140);
     const stashN = S.kits.stash.length, wishN = S.kits.wishlist.length;
     font("normal", 13, [169, 176, 187]);
-    doc.text(`${total} ${total === 1 ? "model" : "models"} built · ${stashN} in the stash · ${wishN} on the wishlist`, M, 166);
+    doc.text(`${total} ${total === 1 ? "model" : "models"} built, ${stashN} in the stash, ${wishN} on the wishlist`, M, 166);
     doc.text(`Exported ${new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}`, M, 184);
     const cols = 3, gap = 12, tw = (CW - gap * (cols - 1)) / cols, th = tw * 0.75;
     pics.slice(0, 12).forEach((p, i) => {
@@ -2138,7 +2145,7 @@ async function exportPDF() {
       font("normal", 11, INK2); doc.text(`${list.length} ${list.length === 1 ? "kit" : "kits"}`, M, 118);
       let y = 150;
       for (const k of list) {
-        const sub = [kitLine(k), kitFlagOn(kind, k) ? K.flagOnLabel : "", k.notes].filter(Boolean).join(" · ");
+        const sub = [kitLine(k), kitFlagOn(kind, k) ? K.flagOnLabel : "", k.notes].filter(Boolean).join(". ");
         const subLines = sub ? doc.splitTextToSize(sub, CW) : [];
         const need = 22 + subLines.length * 13 + 12;
         if (y + need > H - 50) { doc.addPage(); y = 64; }
@@ -2174,8 +2181,8 @@ function backupAgeText() {
 function deviceCardsHTML() {
   if (!PWA) return "";
   return `
-    <section class="card">
-      <h2 class="label">Backup</h2>
+    <section>
+      <h2>Backup</h2>
       <p class="muted" style="font-size:15px">Your hangar is stored on this phone only. Save a backup file to iCloud Drive or Files now and then, so a lost phone doesn't mean a lost collection.</p>
       <div class="muted" id="bk-when" style="font-size:14px">${esc(backupAgeText())}</div>
       <div class="export-btns">
@@ -2184,8 +2191,8 @@ function deviceCardsHTML() {
       </div>
       <div class="status" id="bk-status" aria-live="polite"></div>
     </section>
-    ${AI_ENABLED ? `<section class="card">
-      <h2 class="label">AI identification</h2>
+    ${AI_ENABLED ? `<section>
+      <h2>AI identification</h2>
       <div id="ai-key-box" class="muted">Checking…</div>
     </section>` : ""}`;
 }
