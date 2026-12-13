@@ -25,7 +25,7 @@ img { max-width: 100%; }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 400 800; font-display: swap; src: url(fonts/inter-latin.woff2) format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 </style>
-<script>window.HANGAR_BUILD = "2026-12-12 21:36";</script>
+<script>window.HANGAR_BUILD = "2026-12-12 22:28";</script>
 <script src="platform.js"></script>
 </head>
 <body>
@@ -365,6 +365,10 @@ legend { padding: 0; margin-bottom: 4px; }
 .field-q { font-size: 15px; font-weight: 600; color: var(--fg-2); }
 .pri { flex: none; display: inline-block; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(233, 194, 122, .5); color: var(--gold); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; vertical-align: middle; }
 .kit-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+/* Stash: the box photo leads each card (box art is landscape, so a wide frame) */
+.kit-main .stage, .kit-ph { aspect-ratio: 16 / 10; border-radius: 12px; margin-bottom: 8px; }
+.kit-ph { display: grid; place-content: center; justify-items: center; gap: 6px; background: var(--bg-2); border: 1.5px dashed var(--line-2); color: var(--fg-3); font-size: 14px; }
+.kit-ph svg { width: 30px; height: 30px; }
 .export-btns { display: flex; gap: 10px; flex-wrap: wrap; }
 .export-btns .btn { flex: 1 1 200px; }
 .result.text-only { grid-template-columns: 1fr; padding: 14px 16px; }
@@ -1427,8 +1431,9 @@ async function saveSheet() {
     upsertLocal({ id, ...doc });
     const from = sh.fromKit;
     if (from) {
+      const kitRec = S.kits[from.kind].find((x) => x.id === from.id);
       S.db.collection(KINDS[from.kind].col).doc(from.id).delete()
-        .then(() => { S.kits[from.kind] = S.kits[from.kind].filter((x) => x.id !== from.id); })
+        .then(() => { S.kits[from.kind] = S.kits[from.kind].filter((x) => x.id !== from.id); if (kitRec) deleteKitPhotos(kitRec); })
         .catch(() => toast("Saved. The kit is still in your " + KINDS[from.kind].title.toLowerCase() + "; remove it there."));
     }
     sh.saving = false;
@@ -1455,11 +1460,13 @@ function sortModels() { S.models.sort((a, b) => String(b.createdAt || "").locale
    Two lists of kits, one collection each: `stash/{id}` (owned, not built) and `wishlist/{id}`
    (wanted). Same shape: {name, kitBrand, kitNumber, scale, notes, createdAt, updatedAt} plus one
    two-way flag: stash `status` "bench"|"box", wishlist `priority` "must"|"nice".
+   Stash kits also carry a box photo, named like a build's photos so stageHTML() shows them:
+   `originalAssetId` (as taken), `displayAssetId` (black background), `displayMode` "framed"|"cutout".
    A kit moves wishlist → stash ("I bought it") → hangar ("I built it"). Every kit is checked
    against the hangar and the other list with the same duplicate rule as the add form. */
 const KINDS = {
   stash: {
-    col: "stash", title: "Stash", one: "kit",
+    col: "stash", title: "Stash", one: "kit", photos: true,
     flag: "status", flagOn: "bench", flagOff: "box", flagOnLabel: "On the bench", flagOffLabel: "In the box",
     flagQuestion: "Have you started it?",
     notesLabel: "Notes (where bought, price, extras)",
@@ -1499,6 +1506,7 @@ function kitCardHTML(kind, k) {
   const edit = !!S.assets;
   return `<article class="kit-card">
     <button class="kit-main" data-kit="${kind}:${esc(k.id)}" aria-label="Open ${esc(k.name || "this kit")}">
+      ${KINDS[kind].photos ? (k.originalAssetId ? stageHTML(k) : `<span class="kit-ph">${ICON.box}<span>No box photo yet</span></span>`) : ""}
       <span class="kit-top"><span class="kit-name">${esc(k.name || "Unnamed kit")}</span>${kitFlagHTML(kind, k)}</span>
       ${kit ? `<span class="sub">${esc(kit)}</span>` : ""}
       ${k.notes ? `<span class="sub">${esc(k.notes)}</span>` : ""}
@@ -1515,7 +1523,9 @@ function kitCardHTML(kind, k) {
   </article>`;
 }
 function kitResultHTML(kind, k) {
-  return `<button class="result text-only" data-kit="${kind}:${esc(k.id)}">
+  const pic = KINDS[kind].photos && k.originalAssetId;
+  return `<button class="result ${pic ? "" : "text-only"}" data-kit="${kind}:${esc(k.id)}">
+    ${pic ? stageHTML(k) : ""}
     <span style="min-width:0;display:grid;gap:2px">
       <span class="name">${esc(k.name || "Unnamed kit")}${kitFlagHTML(kind, k)}</span>
       <span class="sub">${esc(kitLine(k) || "No kit details yet")}</span>
@@ -1571,12 +1581,18 @@ function openKit(kind, k) {
   const K = KINDS[kind];
   S.ksheet = {
     kind, id: k ? k.id : null, existing: k || null, touched: false, saving: false,
+    // box photo (stash): same fields and flow as a build's photo
+    origBlob: null, origUrl: k && k.originalAssetId ? blobUrl(k.originalAssetId) : "",
+    cutBlob: null, cutUrl: k && k.displayAssetId ? blobUrl(k.displayAssetId) : "",
+    displayMode: k?.displayMode === "cutout" && k?.displayAssetId ? "cutout" : "framed",
+    photoGen: 0, cutBusy: false, cutStatus: "", cutProgress: 0,
     draft: { name: k?.name || "", kitBrand: k?.kitBrand || "", kitNumber: k?.kitNumber || "", scale: k?.scale || "", flag: k && k[K.flag] === K.flagOn ? K.flagOn : K.flagOff, notes: k?.notes || "" },
   };
   buildKit();
 }
 function closeKit() {
   if (!S.ksheet) return;
+  revokeKitUrls(S.ksheet);
   S.ksheet = null;
   $("#layer").innerHTML = "";
   document.body.style.overflow = "";
@@ -1600,6 +1616,7 @@ function buildKit() {
         <button type="button" class="btn primary" id="ks-save">Save</button>
       </div>
       <form class="sheet-body" id="kit-form" novalidate>
+        ${K.photos ? `<div id="ks-photo"></div>` : ""}
         <fieldset>
           <legend class="label">The kit</legend>
           ${fieldHTML(fake, "name", "Aircraft", 'placeholder="e.g. Spitfire Mk IX" autocomplete="off"')}
@@ -1655,6 +1672,92 @@ function buildKit() {
     });
   });
   updateKitDupes();
+  if (K.photos) updateKitPhoto();
+}
+
+/* ---- the stash box photo: as taken, or on a black background (same free on-device tool as builds) */
+function updateKitPhoto() {
+  const ks = S.ksheet; const box = $("#ks-photo"); if (!ks || !box) return;
+  const black = ks.displayMode === "cutout" && ks.cutUrl;
+  box.innerHTML = ks.origUrl ? `
+    <div class="preview">
+      ${stageHTML({}, { src: black ? ks.cutUrl : ks.origUrl, mode: black ? "cutout" : "framed", alt: "Box photo" })}
+      <div class="seg" role="group" aria-label="Photo background">
+        <button type="button" id="ks-as-taken" class="${black ? "" : "on"}" aria-pressed="${!black}">As taken</button>
+        <button type="button" id="ks-black" class="${black ? "on" : ""}" aria-pressed="${!!black}" ${ks.cutBusy ? "disabled" : ""}>Black background</button>
+      </div>
+      <div class="status" id="ks-cut-status" aria-live="polite">${cutStatusHTML(ks)}</div>
+      ${ks.cutBusy ? "" : `<div class="small-actions">
+        <label class="btn file-btn">${ICON.camera} Replace photo<input type="file" accept="image/*" id="ks-file-replace" aria-label="Replace box photo"></label>
+        <button type="button" class="btn" id="ks-photo-remove">Remove photo</button>
+      </div>
+      ${!ks.cutUrl ? `<p class="muted" style="font-size:14px;margin:0">Black background removes what's behind the box. It's free and runs on this phone; the first time it downloads the tool (about 57 MB).</p>` : ""}`}
+    </div>` : `
+    <div class="photo-pick">
+      ${ICON.box.replace("<svg", '<svg width="40" height="40" style="color:var(--gold)"')}
+      <h3>Photograph the box</h3>
+      <p>The front of the box works best. This photo is how you'll spot the kit in your stash.</p>
+      <div class="btns">
+        <label class="btn primary file-btn">${ICON.camera} Take photo<input type="file" accept="image/*" capture="environment" id="ks-file-cam" aria-label="Take a photo of the box"></label>
+        <label class="btn file-btn">${ICON.image} Choose photo<input type="file" accept="image/*" id="ks-file-lib" aria-label="Choose a photo of the box"></label>
+      </div>
+      <div class="status" id="ks-cut-status" aria-live="polite">${cutStatusHTML(ks)}</div>
+    </div>`;
+  for (const id of ["ks-file-cam", "ks-file-lib", "ks-file-replace"]) {
+    const el = document.getElementById(id);
+    if (el) el.onchange = () => { const f = el.files && el.files[0]; el.value = ""; if (f) takeKitPhoto(f); };
+  }
+  const asTaken = $("#ks-as-taken"); if (asTaken) asTaken.onclick = () => { ks.displayMode = "framed"; ks.touched = true; updateKitPhoto(); };
+  const blk = $("#ks-black"); if (blk) blk.onclick = () => { ks.touched = true; if (ks.cutUrl) { ks.displayMode = "cutout"; updateKitPhoto(); } else runKitCutout(); };
+  const rm = $("#ks-photo-remove"); if (rm) rm.onclick = () => {
+    revokeKitUrls(ks);
+    ks.photoGen++; ks.origBlob = null; ks.origUrl = ""; ks.cutBlob = null; ks.cutUrl = ""; ks.displayMode = "framed"; ks.cutStatus = ""; ks.touched = true;
+    updateKitPhoto();
+  };
+}
+function updateKitCutProgress() { const ks = S.ksheet; const st = $("#ks-cut-status"); if (ks && st) st.innerHTML = cutStatusHTML(ks); }
+
+async function takeKitPhoto(file) {
+  const ks = S.ksheet; if (!ks || ks.cutBusy) return;
+  ks.cutStatus = "Preparing photo…"; updateKitCutProgress();
+  let blob;
+  try { blob = await normalizePhoto(file); }
+  catch { if (S.ksheet === ks) { ks.cutStatus = "That file couldn't be opened as a photo. Try a JPEG or PNG."; updateKitCutProgress(); } return; }
+  if (S.ksheet !== ks) return;
+  revokeKitUrls(ks);
+  ks.photoGen++;
+  ks.origBlob = blob; ks.origUrl = URL.createObjectURL(blob);
+  ks.cutBlob = null; ks.cutUrl = ""; ks.displayMode = "framed"; ks.cutStatus = ""; ks.touched = true;
+  updateKitPhoto();
+}
+
+async function runKitCutout() {
+  const ks = S.ksheet; if (!ks || ks.cutBusy || !ks.origUrl) return;
+  const gen = ks.photoGen;
+  ks.cutBusy = true; ks.cutProgress = 0.02; ks.cutStatus = "Starting…";
+  updateKitPhoto();
+  let last = 0;
+  try {
+    const src = ks.origBlob || await (async () => { const r = await fetch(ks.origUrl); if (!r.ok) throw new Error("fetch"); return r.blob(); })();
+    const blob = await cutoutBlob(src, (msg, p) => {
+      if (S.ksheet !== ks) return;
+      ks.cutStatus = msg; ks.cutProgress = p;
+      const now = Date.now(); if (now - last > 150 || p >= 0.9) { last = now; updateKitCutProgress(); }
+    });
+    if (S.ksheet !== ks || ks.photoGen !== gen) return;
+    if (ks.cutBlob) URL.revokeObjectURL(ks.cutUrl);
+    ks.cutBlob = blob; ks.cutUrl = URL.createObjectURL(blob); ks.displayMode = "cutout";
+    ks.cutStatus = "Background removed.";
+  } catch (e) {
+    if (S.ksheet !== ks || ks.photoGen !== gen) return;
+    const m = String(e && e.message || e);
+    ks.cutStatus = m === "no-subject" ? "Couldn't find the box's outline in this photo, so it stays as taken."
+      : "The black background didn't work on this device, so the photo stays as taken.";
+    ks.displayMode = "framed";
+    console.warn("kit cutout failed", e);
+  } finally {
+    if (S.ksheet === ks) { ks.cutBusy = false; updateKitPhoto(); }
+  }
 }
 
 function updateKitDupes() {
@@ -1689,14 +1792,28 @@ function upsertKit(kind, k) {
 async function saveKit() {
   const ks = S.ksheet; if (!ks || ks.saving) return;
   const K = KINDS[ks.kind]; const d = ks.draft;
-  if (!d.name.trim() && !d.kitNumber.trim()) { toast("Add the aircraft or a kit number first."); $("#f-name")?.focus(); return; }
+  if (!d.name.trim() && !d.kitNumber.trim() && !ks.origUrl) { toast(K.photos ? "Add a box photo, the aircraft or a kit number first." : "Add the aircraft or a kit number first."); $("#f-name")?.focus(); return; }
+  if (ks.cutBusy) { toast("Wait for the black background to finish."); return; }
   ks.saving = true;
   for (const id of ["ks-save", "ks-save2"]) { const b = $("#" + id); if (b) { b.disabled = true; b.textContent = "Saving…"; } }
+  const uploaded = [];
   try {
     const id = ks.id || (ks.kind === "stash" ? "s" : "w") + newId().slice(1);
     const doc = kitDoc(ks.kind, d, ks.existing);
+    const prev = ks.existing;
+    if (K.photos) {
+      let originalAssetId = ks.origUrl ? prev?.originalAssetId || null : null;
+      let displayAssetId = ks.cutUrl ? prev?.displayAssetId || null : null;
+      if (ks.origBlob) { const u = await S.assets.upload(ks.origBlob, { type: "image/jpeg" }); originalAssetId = u.id; uploaded.push(u.id); }
+      if (ks.cutBlob) { const u = await S.assets.upload(ks.cutBlob, { type: "image/png" }); displayAssetId = u.id; uploaded.push(u.id); }
+      Object.assign(doc, { originalAssetId, displayAssetId, displayMode: displayAssetId && ks.displayMode === "cutout" ? "cutout" : "framed" });
+    }
     const ref = S.db.collection(K.col).doc(id);
     await ref.set(doc);
+    // photos the kit no longer points at
+    if (prev) for (const old of [prev.originalAssetId, prev.displayAssetId]) {
+      if (old && old !== doc.originalAssetId && old !== doc.displayAssetId) S.assets.delete(old).catch(() => {});
+    }
     upsertKit(ks.kind, { id, ...doc });
     const wasNew = !ks.existing;
     S.kitTab = ks.kind; store.set("kitTab", ks.kind);
@@ -1705,6 +1822,7 @@ async function saveKit() {
     trackWrite(ref, (snap) => snap.exists && snap.data().updatedAt === doc.updatedAt, wasNew ? K.added : "Changes saved");
     if (S.view.name !== "kits" && S.view.name !== "search") go("kits");
   } catch (e) {
+    for (const a of uploaded) S.assets.delete(a).catch(() => {});
     ks.saving = false;
     for (const id of ["ks-save", "ks-save2"]) { const b = $("#" + id); if (b) b.disabled = false; }
     $("#ks-save").textContent = "Save"; $("#ks-save2").textContent = ks.existing ? "Save changes" : K.saveNew;
@@ -1712,7 +1830,8 @@ async function saveKit() {
   }
 }
 
-function dropKitSheet() { if (S.ksheet) { S.ksheet = null; $("#layer").innerHTML = ""; document.body.style.overflow = ""; } }
+function dropKitSheet() { if (S.ksheet) { revokeKitUrls(S.ksheet); S.ksheet = null; $("#layer").innerHTML = ""; document.body.style.overflow = ""; } }
+function revokeKitUrls(ks) { if (ks.origBlob) URL.revokeObjectURL(ks.origUrl); if (ks.cutBlob) URL.revokeObjectURL(ks.cutUrl); }
 
 function confirmDeleteKit(kind, k) {
   const K = KINDS[kind];
@@ -1726,12 +1845,15 @@ function confirmDeleteKit(kind, k) {
       try { await ref.delete(); }
       catch (e) { b.textContent = "Remove kit"; toast(errCopy(e, "remove this kit")); throw e; }
       S.kits[kind] = S.kits[kind].filter((x) => x.id !== k.id);
+      deleteKitPhotos(k);
       dropKitSheet();
       trackWrite(ref, (snap) => !snap.exists, K.removed);
       render();
     },
   });
 }
+
+function deleteKitPhotos(k) { for (const a of [k.originalAssetId, k.displayAssetId]) if (a) S.assets.delete(a).catch(() => {}); }
 
 /* "I bought it": the wishlist kit moves to the stash (written there first, then removed here). */
 async function boughtKit(w) {
