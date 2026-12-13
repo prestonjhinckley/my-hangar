@@ -20,17 +20,28 @@ body { margin: 0; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", 
 img { max-width: 100%; }
 [hidden] { display: none !important; }
 /* Inter, served with the app so it works offline */
+/* Big Shoulders Display (exhibit titles) and its stencil cut (codes, exhibit numbers), self-hosted for offline use */
+@font-face { font-family: "Big Shoulders Display"; font-style: normal; font-weight: 700 800; font-display: swap; src: url(fonts/big-shoulders-display-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Big Shoulders Display"; font-style: normal; font-weight: 700 800; font-display: swap; src: url(fonts/big-shoulders-display-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Big Shoulders Stencil Display"; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/big-shoulders-stencil-display-700-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Big Shoulders Stencil Display"; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/big-shoulders-stencil-display-700-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 400 800; font-display: swap; src: url(fonts/inter-latin-ext.woff2) format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 400 800; font-display: swap; src: url(fonts/inter-latin.woff2) format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 </style>
-<script>window.HANGAR_BUILD = "2026-12-12 22:28";</script>
+<script>window.HANGAR_BUILD = "2026-12-12 22:54";</script>
 <script src="platform.js"></script>
 </head>
 <body>
 <style>
-/* Layout: phone-first single column; museum display case (spotlit stage) per model; fixed bottom tab bar with a raised gold + */
+/* Layout: phone-first single column; museum display case (spotlit stage) per model; fixed bottom tab bar with a raised gold +.
+   Type: Inter for the interface; Big Shoulders Display for exhibit titles (museum type plates); its stencil cut for
+   squadron codes and exhibit numbers (painted fuselage codes, kit-crate markings). */
 /* Deliberately dark-only, as specified: one "display case at night" look. */
 :root {
   color-scheme: dark;
@@ -42,7 +53,7 @@ img { max-width: 100%; }
   --line-2: #323a46;
   --fg: #eef0f3;
   --fg-2: #a9b0bb;
-  --fg-3: #737b87;
+  --fg-3: #8a929e;         /* 5.6:1 on cards, 5.2:1 on --card-2 */
   --gold: #e9c27a;
   --gold-ink: #241a06;
   --green: #7fd69a;
@@ -55,6 +66,9 @@ img { max-width: 100%; }
   --stage-lo: #090a0d;
   --shadow: rgba(0, 0, 0, .62);
   --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --display: "Big Shoulders Display", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --stencil: "Big Shoulders Stencil Display", "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --brass: rgba(233, 194, 122, .32);
   --r: 18px;
   --r-sm: 12px;
   --tab-h: 74px;
@@ -104,13 +118,9 @@ p { margin: 0; }
 .circle-btn svg { width: 22px; height: 22px; }
 
 /* Page headings */
-.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding-block: 20px 14px; flex-wrap: wrap; }
-.page-head h1 { font-size: 34px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
-.count-pill {
-  display: inline-flex; align-items: baseline; gap: 6px; padding: 8px 14px; border-radius: 999px;
-  background: var(--card); border: 1px solid var(--line); font-weight: 600;
-}
-.count-pill b { color: var(--gold); font-size: 18px; }
+.page-head { display: grid; gap: 2px; padding-block: 22px 14px; }
+.page-head h1 { font-family: var(--display); font-size: 44px; font-weight: 800; letter-spacing: .005em; line-height: 1; }
+.head-sub { color: var(--fg-2); font-size: 15px; }
 
 /* Search + filters */
 .search {
@@ -119,7 +129,7 @@ p { margin: 0; }
 }
 .search svg { width: 20px; height: 20px; color: var(--fg-3); flex: none; }
 .search input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-size: 17px; }
-.search input::placeholder { color: var(--fg-3); }
+.search input::placeholder { color: var(--fg-2); }
 .filters { display: flex; flex-wrap: wrap; gap: 10px; padding-block: 12px 4px; }
 .filters select {
   appearance: none; -webkit-appearance: none; height: 44px; padding: 0 34px 0 14px; border-radius: 999px;
@@ -129,6 +139,12 @@ p { margin: 0; }
 .filters select.on { border-color: var(--gold); color: var(--gold); }
 .clear-link { height: 44px; padding: 0 12px; border: 0; background: none; color: var(--fg-2); text-decoration: underline; text-underline-offset: 3px; }
 .notice .clear-link { height: auto; padding: 2px 4px; color: var(--gold); }
+/* backup reminder: one slim row, the whole row is the button */
+.strip { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; min-height: 48px; padding: 10px 14px; border-radius: 12px;
+  background: none; border: 1px solid var(--line); color: var(--fg-2); font-size: 15px; text-align: left; }
+.strip svg { width: 20px; height: 20px; flex: none; color: var(--gold); }
+.strip span { flex: 1; min-width: 0; }
+.strip b { color: var(--gold); font-weight: 600; flex: none; }
 
 /* Grid */
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding-block: 14px; }
@@ -140,7 +156,7 @@ p { margin: 0; }
 }
 .tile .stage { aspect-ratio: 4 / 3; border-radius: 0; }
 .tile .meta { padding: 10px 12px 14px; display: grid; gap: 2px; min-width: 0; }
-.tile .name { font-weight: 700; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+.tile .name { font-family: var(--display); font-weight: 800; font-size: 21px; line-height: 1.05; letter-spacing: .01em; overflow-wrap: anywhere; }
 .tile .sub { font-size: 13px; color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile .scale { font-size: 12px; color: var(--fg-3); font-weight: 600; letter-spacing: .04em; }
 
@@ -164,7 +180,7 @@ p { margin: 0; }
 /* Framed (no cut-out): the whole photo, never cropped, over a blurred and darkened copy of itself */
 .stage.framed img { left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; }
 .stage.framed img.fill { z-index: 0; object-fit: cover; transform: scale(1.15); filter: blur(18px) brightness(0.38) saturate(0.85); }
-.stage .ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--fg-3); font-size: 14px; }
+.stage .ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--fg-2); font-size: 14px; }
 
 /* AI badge */
 .ai-badge {
@@ -178,15 +194,24 @@ button.ai-badge { min-height: 36px; }
 .hero { border-radius: 22px; aspect-ratio: 5 / 4; }
 @media (min-width: 720px) { .hero { aspect-ratio: 16 / 10; } }
 .hero .ai-badge { position: absolute; z-index: 2; top: 14px; left: 14px; }
-.hero .dots { position: absolute; z-index: 2; bottom: 12px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; }
-.hero .dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--fg-3); }
-.hero .dots i.on { width: 22px; background: var(--fg); }
 .hero-btn { display: block; width: 100%; padding: 0; border: 0; background: none; }
-.detail-head { display: grid; gap: 6px; padding-block: 22px 14px; }
-.detail-head h1 { font-size: clamp(28px, 7.5vw, 40px); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; overflow-wrap: anywhere; }
-.detail-head .unit { font-size: 18px; color: var(--fg-2); }
-.chips { display: flex; flex-wrap: wrap; gap: 10px; padding-block: 4px 18px; }
-.chip { padding: 9px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-weight: 600; font-size: 15px; }
+/* The exhibit placard: museum label under the display case */
+.placard { margin-block: 18px; padding: 18px 18px 16px; border-radius: 14px; border: 1px solid var(--brass); background: var(--card); display: grid; gap: 8px; }
+.placard-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.exhibit { font-family: var(--stencil); font-weight: 700; font-size: 18px; letter-spacing: .06em; color: var(--gold); font-variant-numeric: tabular-nums; }
+.placard h1 { font-family: var(--display); font-size: clamp(36px, 10vw, 52px); font-weight: 800; line-height: .98; letter-spacing: .005em; overflow-wrap: anywhere; }
+.placard .unit { font-size: 17px; color: var(--fg-2); }
+/* data plate: 2 x 2 on a phone, one row of four from 560px; hairlines only between columns */
+.plate { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 8px 0 0; padding-top: 12px; border-top: 1px solid var(--line); row-gap: 14px; }
+.plate > div { padding-inline: 14px 0; border-left: 1px solid var(--line); min-width: 0; }
+.plate > div:nth-child(odd) { padding-left: 0; border-left: 0; }
+@media (min-width: 560px) {
+  .plate { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .plate > div:nth-child(odd):not(:first-child) { padding-left: 14px; border-left: 1px solid var(--line); }
+}
+.plate dt { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--fg-3); }
+.plate dd { margin: 2px 0 0; font-weight: 600; font-size: 16px; overflow-wrap: break-word; }
+.plate dd.code { font-family: var(--stencil); font-size: 26px; line-height: 1; letter-spacing: .06em; color: var(--fg); }
 .cards { display: grid; gap: 14px; }
 @media (min-width: 820px) { .cards { grid-template-columns: 1fr 1fr; align-items: start; } }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px 20px; display: grid; gap: 12px; min-width: 0; }
@@ -200,7 +225,8 @@ button.ai-badge { min-height: 36px; }
 .row { display: flex; justify-content: space-between; gap: 16px; font-size: 16px; }
 .row dt { color: var(--fg-2); flex: none; }
 .row dd { margin: 0; font-weight: 600; text-align: right; min-width: 0; overflow-wrap: anywhere; }
-.notes { color: var(--fg-2); white-space: pre-line; font-size: 15px; border-top: 1px solid var(--line); padding-top: 12px; }
+.notes { color: var(--fg-2); white-space: pre-line; font-size: 15px; border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 2px; }
+.notes b { color: var(--fg-2); font-weight: 600; font-size: 13px; }
 .detail-actions { display: flex; gap: 12px; padding-block: 18px 0; flex-wrap: wrap; }
 
 /* Buttons */
@@ -216,13 +242,10 @@ button.ai-badge { min-height: 36px; }
 .btn.block { width: 100%; }
 
 /* Empty / notices */
-.empty {
-  display: grid; gap: 14px; justify-items: center; text-align: center; padding: 34px 20px; margin-block: 16px;
-  border: 1px dashed var(--line-2); border-radius: var(--r); background: var(--bg-2);
-}
-.empty h2 { font-size: 22px; font-weight: 700; }
+.empty { display: grid; gap: 12px; justify-items: start; padding-block: 28px 16px; }
+.empty h2 { font-family: var(--display); font-size: 30px; font-weight: 800; line-height: 1.05; }
 .empty p { color: var(--fg-2); max-width: 40ch; }
-.empty .stage { width: min(220px, 100%); aspect-ratio: 4/3; border-radius: 14px; }
+.empty .btn { margin-top: 6px; }
 .notice { padding: 12px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); color: var(--fg-2); font-size: 15px; }
 
 /* Bottom tab bar */
@@ -241,9 +264,10 @@ button.ai-badge { min-height: 36px; }
 .tab svg { width: 24px; height: 24px; }
 .tab.on { color: var(--gold); }
 .tab.add { position: relative; }
+.tab.add { gap: 2px; color: var(--fg-2); }
 .tab.add span.plus {
-  width: 66px; height: 66px; border-radius: 50%; background: var(--gold); color: var(--gold-ink);
-  display: grid; place-items: center; margin-top: -30px; box-shadow: 0 8px 26px rgba(233, 194, 122, .28), 0 0 0 6px var(--bg-2);
+  width: 60px; height: 60px; border-radius: 50%; background: var(--gold); color: var(--gold-ink);
+  display: grid; place-items: center; margin-top: -26px; box-shadow: 0 6px 14px rgba(0, 0, 0, .5), 0 0 0 5px var(--bg-2);
 }
 .tab.add span.plus svg { width: 30px; height: 30px; }
 
@@ -343,7 +367,7 @@ legend { padding: 0; margin-bottom: 4px; }
 
 /* Search results list */
 .results { display: grid; gap: 10px; padding-block: 14px; }
-.result { display: grid; grid-template-columns: 112px 1fr; gap: 14px; align-items: center; padding: 8px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); text-align: left; }
+.result { display: grid; grid-template-columns: 88px 1fr; gap: 14px; align-items: center; padding: 8px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); text-align: left; }
 .result .stage { aspect-ratio: 4/3; border-radius: 10px; }
 .result .name { font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
 .result .sub { font-size: 14px; color: var(--fg-2); }
@@ -363,6 +387,9 @@ legend { padding: 0; margin-bottom: 4px; }
 .kit-name { font-weight: 700; font-size: 18px; line-height: 1.3; overflow-wrap: anywhere; }
 .kit-card .sub, .result .sub { color: var(--fg-2); font-size: 15px; overflow-wrap: anywhere; }
 .field-q { font-size: 15px; font-weight: 600; color: var(--fg-2); }
+.kit-note { display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; text-align: left; color: var(--gold); font-size: 15px; font-weight: 600; min-height: 44px; }
+.kit-note .stage { width: 56px; flex: none; aspect-ratio: 4 / 3; border-radius: 8px; margin: 0; }
+.kit-note.plain { color: var(--fg-2); font-weight: 500; }
 .pri { flex: none; display: inline-block; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(233, 194, 122, .5); color: var(--gold); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; vertical-align: middle; }
 .kit-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 /* Stash: the box photo leads each card (box art is landscape, so a wide frame) */
@@ -394,23 +421,24 @@ legend { padding: 0; margin-bottom: 4px; }
 <footer class="tabbar">
   <nav aria-label="Main">
     <button class="tab" data-tab="hangar" id="tab-hangar">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2.5 20.5h19"/><path d="M4 20.5V12a8 6.5 0 0 1 16 0v8.5"/><path d="M8.5 20.5v-6h7v6M12 14.5v6"/></svg>
       Hangar
     </button>
     <button class="tab" data-tab="search" id="tab-search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       Search
     </button>
-    <button class="tab add" id="tab-add" aria-label="Add a build">
-      <span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+    <button class="tab add" id="tab-add">
+      <span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span id="tab-add-label">Add build</span>
     </button>
     <button class="tab" data-tab="kits" id="tab-kits">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 8.5L12 4l8.5 4.5v8L12 21l-8.5-4.5z"/><path d="M3.5 8.5L12 13l8.5-4.5M12 13v8"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="1.5"/><path d="M2.5 8h19l-1.5-3.5h-16z"/><path d="M9.5 12.5h5"/></svg>
       Kits
     </button>
     <button class="tab" data-tab="profile" id="tab-profile">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4" stroke-linecap="round"/></svg>
-      Profile
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+      Settings
     </button>
   </nav>
 </footer>
@@ -424,8 +452,11 @@ const PWA = !!window.hangarPlatform;
    by hand. Flip to true to bring back "Identify with AI" and its settings; the code is intact. */
 const AI_ENABLED = false;
 /* Background removal is free (it runs on the device, no account or credits) but optional:
-   new photos show as taken, and each build has a "Remove background" button. */
+   new photos show as photographed, and each photo can switch to "Black background". */
 const CUTOUT_BY_DEFAULT = false;
+const BLACK_BG_NOTE = "Black background is optional and free. It runs on this phone and takes about 15 seconds; the first time downloads a one-time 57 MB file, so use Wi-Fi.";
+/* Filters appear once the hangar is big enough to need them. */
+const FILTERS_FROM = 6;
 
 /* ---------- constants ---------- */
 const BRANDS = ["Revell", "Airfix", "Tamiya", "Italeri", "Hasegawa", "Eduard", "Academy", "Other"];
@@ -515,6 +546,13 @@ function yearOf(d) { const m = /^(\d{4})/.exec(d || ""); return m ? m[1] : ""; }
 const PLACEHOLDER = /^\s*(add later|later|tbd|todo|to do|n\/?a|none|-+|\?+)\s*$/i;
 const isBlank = (v) => !String(v || "").trim() || PLACEHOLDER.test(String(v));
 const realKitNo = (v) => (/\d/.test(String(v || "")) ? String(v).trim() : "");
+/* "MK VB", "mk.9" → "Mk VB", "Mk.9": the mark abbreviation written one way across the collection. */
+const tidyMark = (name) => String(name || "").replace(/\bmk\b/gi, "Mk");
+/* Exhibit number: order of arrival in the collection (oldest is No. 001). */
+function exhibitNo(m) {
+  const order = S.models.slice().sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")));
+  return String(order.findIndex((x) => x.id === m.id) + 1).padStart(3, "0");
+}
 function kitLine(m) {
   const parts = [];
   if (m.kitBrand) parts.push(m.kitBrand);
@@ -595,6 +633,9 @@ function render() {
     t.classList.toggle("on", on);
     if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
   }
+  const onKits = v.name === "kits";
+  $("#tab-add-label").textContent = onKits ? "Add kit" : "Add build";
+  $("#tab-add").setAttribute("aria-label", onKits ? (S.kitTab === "wishlist" ? "Add a kit to your wishlist" : "Add a kit to your stash") : "Add a build");
   const app = $("#app");
   let html = "";
   if (v.name === "hangar") html = viewHangar();
@@ -618,24 +659,22 @@ function viewHangar() {
   const forces = [...new Set(S.models.map((m) => (m.airForce || "").trim()).filter(Boolean))].sort();
   const brands = [...new Set(BRANDS.concat(S.models.map((m) => m.kitBrand).filter(Boolean)))];
   const total = S.models.length;
+  const filtering = f.scale || f.brand || f.airForce;
   return `
     <div class="page-head">
-      <div>
-        <div class="eyebrow">Built &amp; displayed</div>
-        <h1>My Hangar</h1>
-      </div>
-      <div class="count-pill num"><b>${total}</b> ${total === 1 ? "model" : "models"}</div>
+      <h1>My Hangar</h1>
+      ${S.ready && total ? `<p class="head-sub num">${total} ${total === 1 ? "model" : "models"} on display</p>` : ""}
     </div>
-    <label class="search" for="q">
+    ${total ? `<label class="search" for="q">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       <input id="q" type="search" placeholder="Search name, squadron or kit" value="${esc(f.q)}" autocomplete="off" enterkeyhint="search">
-    </label>
-    <div class="filters">
+    </label>` : ""}
+    ${total >= FILTERS_FROM || filtering ? `<div class="filters">
       <select id="flt-scale" aria-label="Scale" class="${f.scale ? "on" : ""}">${opts(SCALES, f.scale, "All scales")}</select>
       <select id="flt-brand" aria-label="Kit brand" class="${f.brand ? "on" : ""}">${opts(brands, f.brand, "All brands")}</select>
       <select id="flt-af" aria-label="Air force" class="${f.airForce ? "on" : ""}">${opts(forces, f.airForce, "All air forces")}</select>
-    </div>
-    ${PWA && S.ready && total && backupDue() ? `<div class="notice" style="margin-top:12px">${esc(backupAgeText())} Your hangar lives only on this phone. <button class="clear-link" data-act="go-backup">Save a backup</button></div>` : ""}
+    </div>` : ""}
+    ${PWA && S.ready && total && backupDue() ? `<button class="strip" data-act="go-backup">${ICON.save}<span>${esc(lastBackupISO ? backupAgeText() : "Not backed up yet. Your hangar lives only on this phone.")}</span><b>Back up</b></button>` : ""}
     <div id="results">${hangarResultsHTML()}</div>`;
 }
 
@@ -651,10 +690,9 @@ function hangarResultsHTML() {
   if (!S.ready || S.loadError) body = notReadyHTML();
   else if (!total) body = `
     <div class="empty">
-      <div class="stage cutout"><div class="ph">Your first build goes here</div></div>
       <h2>Your display case is empty</h2>
-      <p>Tap the gold + button, take a photo of a finished model, and it goes on a studio stand with the real aircraft's story.</p>
-      <button class="btn primary" data-act="add">Add your first build</button>
+      <p>Photograph a finished model and it takes its place in the case, with your build notes and the story of the real aircraft.</p>
+      <button class="btn primary" data-act="add">${ICON.camera} Add your first build</button>
     </div>`;
   else if (!list.length) body = `<div class="notice">No builds match these filters. <button class="clear-link" data-act="clear">Clear filters</button></div>`;
   else body = `<div class="grid">${list.map(tileHTML).join("")}</div>`;
@@ -676,7 +714,7 @@ function tileHTML(m) {
 
 function viewSearch() {
   return `
-    <div class="page-head"><div><div class="eyebrow">Before you buy</div><h1>Do I already have this?</h1></div></div>
+    <div class="page-head"><h1>Do I already have this?</h1><p class="head-sub">Checks your builds, stash and wishlist.</p></div>
     <label class="search" for="sq">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       <input id="sq" type="search" placeholder="Aircraft, squadron, code or kit no." value="${esc(S.searchQ)}" autocomplete="off" enterkeyhint="search">
@@ -690,17 +728,20 @@ function searchResultsHTML() {
   if (!S.ready || S.loadError) body = notReadyHTML();
   else if (!q.trim()) body = `<div class="notice">Type an aircraft, mark, squadron, code or kit number. Example: <b>Spitfire</b>, <b>303</b>, <b>RF</b>, or a kit number from the box you're about to buy.</div>`;
   else {
-    const exact = searchModels(q, S.models);
-    const similar = exact.length ? [] : findDuplicates({ name: q, kitNumber: q, kitBrand: "" }, null);
-    const list = exact.length ? exact : similar;
-    const n = list.length;
-    const answer = exact.length
-      ? `Yes. You've built ${n} ${n === 1 ? "match" : "matches"}.`
-      : similar.length
-        ? `Not that exact one, but you've built ${n} of the same type.`
-        : "No. Nothing in your hangar matches that yet.";
-    body = `<div class="answer ${n ? "yes" : ""}" aria-live="polite">${answer}</div>
-      <div class="results">${list.map((m) => `
+    // exact text matches first; same-type matches only where a list has no exact match
+    const find = (list) => { const ex = searchModels(q, list); return { exact: ex.length > 0, items: ex.length ? ex : findDuplicates({ name: q, kitNumber: q, kitBrand: "" }, null, list) }; };
+    const built = find(S.models), stash = find(S.kits.stash), wish = find(S.kits.wishlist);
+    let answer, yes = true;
+    if (stash.exact) answer = "Yes. It's in your stash.";
+    else if (built.exact) answer = `Yes. You've built ${built.items.length === 1 ? "it" : built.items.length + " of these"}.`;
+    else if (wish.exact) answer = "It's on your wishlist. You haven't bought it yet.";
+    else if (stash.items.length || built.items.length) answer = "Not that exact one, but you have the same type.";
+    else if (wish.items.length) { answer = "Not yet. A similar kit is on your wishlist."; yes = false; }
+    else { answer = "No. It's not in your hangar, stash or wishlist."; yes = false; }
+    const section = (label, html) => `<h2 class="label section-label">${label}</h2><div class="results">${html}</div>`;
+    body = `<div class="answer ${yes ? "yes" : ""}" aria-live="polite">${answer}</div>`;
+    if (stash.items.length) body += section(KINDS.stash.where, stash.items.map((k) => kitResultHTML("stash", k)).join(""));
+    if (built.items.length) body += section(`Built (${built.items.length})`, built.items.map((m) => `
         <button class="result" data-open="${esc(m.id)}">
           ${stageHTML(m)}
           <div style="min-width:0">
@@ -708,8 +749,8 @@ function searchResultsHTML() {
             <div class="sub">${esc([m.unit, m.codes && "Code " + m.codes].filter(Boolean).join(" · "))}</div>
             <div class="sub">${esc(kitLine(m))}${m.finishedOn ? " · built " + esc(fmtMonth(m.finishedOn)) : ""}</div>
           </div>
-        </button>`).join("")}</div>`;
-    body += kitSearchHTML(q);
+        </button>`).join(""));
+    if (wish.items.length) body += section(KINDS.wishlist.where, wish.items.map((k) => kitResultHTML("wishlist", k)).join(""));
   }
   return body;
 }
@@ -718,19 +759,17 @@ function viewDetail() {
   const m = S.models.find((x) => x.id === S.view.id);
   if (!m) return `<div class="topbar"><button class="circle-btn" data-act="back" aria-label="Back">${ICON.back}</button><div class="t">My Hangar</div><span></span></div>
     <div class="notice">${S.ready ? "This build isn't in your hangar any more." : "Opening your hangar…"}</div>`;
-  const idx = S.models.indexOf(m) + 1;
   const hasCut = m.displayMode === "cutout" && m.displayAssetId;
   const aiPending = AI_ENABLED && (m.aiPending || []).length > 0;
   const eyebrow = [m.airForce, m.era].filter(Boolean).join(" · ");
-  const chips = [m.scale, m.codes && "Code " + m.codes, m.markings, yearOf(m.finishedOn) && "Built " + yearOf(m.finishedOn)].filter(Boolean);
-  const dots = hasCut ? `<div class="dots" aria-hidden="true"><i class="${!S.heroShowOriginal ? "on" : ""}"></i><i class="${S.heroShowOriginal ? "on" : ""}"></i></div>` : "";
+  const plate = [["Scale", m.scale], ["Code", m.codes, "code"], ["Markings", m.markings], ["Built", yearOf(m.finishedOn)]].filter(([, v]) => v);
   const canEdit = !!S.assets;
   const badge = aiPending ? (canEdit ? `<button class="ai-badge" data-act="edit">✦ AI match · confirm</button>` : `<span class="ai-badge">✦ AI match</span>`) : "";
   return `
     <div class="topbar">
       <button class="circle-btn" data-act="back" aria-label="Back to My Hangar">${ICON.back}</button>
-      <div class="t num">My Hangar · ${idx} of ${S.models.length}</div>
-      ${canEdit ? `<button class="circle-btn" data-act="edit" aria-label="Edit this build">${ICON.more}</button>` : "<span></span>"}
+      <div class="t">My Hangar</div>
+      ${canEdit ? `<button class="circle-btn" data-act="edit" aria-label="Edit this build">${ICON.edit}</button>` : "<span></span>"}
     </div>
     <div class="stage hero ${hasCut && !S.heroShowOriginal ? "cutout" : "framed"}">
       ${hasCut ? `<button class="hero-btn" data-act="flip" aria-label="${S.heroShowOriginal ? "Show display image" : "Show original photo"}">` : ""}
@@ -740,14 +779,17 @@ function viewDetail() {
         return (framed ? fillImg(heroSrc, false) : "") + `<img src="${esc(heroSrc)}" alt="${esc(m.name || "Model")}">`;
       })() : `<div class="ph">No photo yet. Tap Edit to add one.</div>`}
       ${hasCut ? `</button>` : ""}
-      ${badge}${dots}
+      ${badge}
     </div>
-    <div class="detail-head">
-      ${eyebrow ? `<div class="eyebrow">${esc(eyebrow)}</div>` : ""}
+    <section class="placard" aria-label="Exhibit label">
+      <div class="placard-top">
+        <span class="eyebrow">${esc(eyebrow)}</span>
+        <span class="exhibit" aria-label="Exhibit number ${exhibitNo(m)}">No. ${exhibitNo(m)}</span>
+      </div>
       <h1>${esc(m.name || "Untitled build")}</h1>
-      ${m.unit ? `<div class="unit">${esc(m.unit)}</div>` : ""}
-    </div>
-    ${chips.length ? `<div class="chips">${chips.map((c) => `<span class="chip">${esc(c)}</span>`).join("")}</div>` : ""}
+      ${m.unit ? `<p class="unit">${esc(m.unit)}</p>` : ""}
+      ${plate.length ? `<dl class="plate">${plate.map(([k, v, cls]) => `<div><dt>${k}</dt><dd${cls ? ` class="${cls}"` : ""}>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
+    </section>
     <div class="cards">
       <section class="card" aria-labelledby="h-real">
         <h2 class="label" id="h-real">The real aircraft</h2>
@@ -764,7 +806,7 @@ function viewDetail() {
           <div class="row"><dt>Finished</dt><dd>${esc(fmtMonth(m.finishedOn) || "—")}</dd></div>
           <div class="row"><dt>Paints</dt><dd>${esc(m.paints || "—")}</dd></div>
         </dl>
-        ${m.notes ? `<p class="notes">${esc(m.notes)}</p>` : ""}
+        ${m.notes ? `<p class="notes"><b>Notes</b>${esc(m.notes)}</p>` : ""}
       </section>
     </div>
     ${canEdit ? `<div class="detail-actions">
@@ -778,8 +820,8 @@ function viewProfile() {
   const total = S.models.length;
   const scales = {};
   for (const m of S.models) if (m.scale) scales[m.scale] = (scales[m.scale] || 0) + 1;
-  const scaleLine = Object.entries(scales).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k}: ${n}`).join(" · ");
-  return `<div class="page-head"><div><div class="eyebrow">Settings</div><h1>Profile</h1></div></div>
+  const scaleLine = Object.entries(scales).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} (${n})`).join(" · ");
+  return `<div class="page-head"><h1>Settings</h1></div>
     <div class="profile-list">
       <section class="card">
         <h2 class="label">Your collection</h2>
@@ -793,8 +835,8 @@ function viewProfile() {
       <section class="card">
         <h2 class="label">Photos</h2>
         <div class="toggle-row">
-          <div><div style="font-weight:600">Remove background automatically</div><div class="muted" style="font-size:14px">Cuts the model out of your photo on this device. Nothing is redrawn. Turn off on older phones if it's slow.</div></div>
-          <label class="switch"><input type="checkbox" id="auto-cut" ${auto ? "checked" : ""} aria-label="Remove background automatically"><span></span></label>
+          <div><div style="font-weight:600">Black background for every new photo</div><div class="muted" style="font-size:14px">Cuts the model out on this phone and puts it on black. Nothing is redrawn. The first one downloads a one-time 57 MB file, so use Wi-Fi.</div></div>
+          <label class="switch"><input type="checkbox" id="auto-cut" ${auto ? "checked" : ""} aria-label="Black background for every new photo"><span></span></label>
         </div>
         <div id="usage" class="muted" style="font-size:14px">${S.assets ? "Checking storage…" : "Storage details appear when you can edit this hangar."}</div>
       </section>
@@ -824,6 +866,8 @@ const ICON = {
   box: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 8.5L12 4l8.5 4.5v8L12 21l-8.5-4.5z"/><path d="M3.5 8.5L12 13l8.5-4.5M12 13v8"/></svg>`,
   sheet: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M4 9h16M4 14.5h16M10 9v11.5"/></svg>`,
   book: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4.5h10.5a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h10.5"/></svg>`,
+  save: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M8 10l4 4 4-4"/><path d="M4.5 15v4.5h15V15"/></svg>`,
+  restore: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14V4M8 8l4-4 4 4"/><path d="M4.5 15v4.5h15V15"/></svg>`,
   spark: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l1.9 6.1 6.1 1.9-6.1 1.9L12 18.5l-1.9-6.1L4 10.5l6.1-1.9z"/></svg>`,
 };
 
@@ -863,9 +907,9 @@ function bindView() {
   if (S.view.name === "profile" && S.assets) {
     S.assets.list().then(({ usage }) => {
       const el = $("#usage"); if (!el) return;
-      const mb = (b) => (b / 1048576).toFixed(b > 1e8 ? 0 : 1);
+      const size = (b) => (b >= 1073741824 ? `${(b / 1073741824).toFixed(b >= 1e10 ? 0 : 1)} GB` : `${(b / 1048576).toFixed(1)} MB`);
       const pct = Math.min(100, (usage.bytes / usage.maxBytes) * 100);
-      el.innerHTML = `<div class="row" style="font-size:14px"><span>Photo storage</span><span class="num">${mb(usage.bytes)} MB of ${mb(usage.maxBytes)} MB</span></div><div class="meter" style="margin-top:6px"><i style="width:${pct.toFixed(1)}%"></i></div>`;
+      el.innerHTML = `<div class="row" style="font-size:14px"><span>Photo storage</span><span class="num">${size(usage.bytes)} of ${size(usage.maxBytes)}</span></div><div class="meter" style="margin-top:6px"><i style="width:${pct.toFixed(1)}%"></i></div>`;
     }).catch(() => { const el = $("#usage"); if (el) el.textContent = "Storage details aren't available right now."; });
   }
 }
@@ -893,7 +937,7 @@ document.querySelectorAll(".tab[data-tab]").forEach((t) => t.addEventListener("c
   go(t.dataset.tab);
   if (t.dataset.tab === "search") setTimeout(() => { const s = $("#sq"); if (s) s.focus(); }, 30);
 }));
-$("#tab-add").addEventListener("click", () => openSheet(null));
+$("#tab-add").addEventListener("click", () => (S.view.name === "kits" ? openKit(S.kitTab, null) : openSheet(null)));
 
 /* ---------- add / edit sheet ----------
    The sheet is built once when it opens. After that, only the part that changed is redrawn
@@ -998,6 +1042,7 @@ function buildSheet() {
             ${fieldHTML(sh, "markings", "Special markings", 'placeholder="e.g. Invasion stripes"')}
           </div>
           ${fieldHTML(sh, "history", "History of the real aircraft")}
+          <p class="hint" style="margin-top:-8px">Optional. A few lines about the real aircraft, its squadron and the markings you modelled.</p>
         </fieldset>
         <fieldset>
           <legend class="label">Your build</legend>
@@ -1064,16 +1109,15 @@ function updatePhoto() {
   box.innerHTML = sh.origUrl ? `
     <div class="preview">
       ${stageHTML({}, { src: showCut ? sh.cutUrl : sh.origUrl, mode: showCut ? "cutout" : "framed", alt: "Display preview" })}
-      <div class="seg" role="group" aria-label="Display style">
-        <button type="button" id="mode-cut" class="${showCut ? "on" : ""}" ${sh.cutUrl ? "" : "disabled"}>Cut-out</button>
-        <button type="button" id="mode-framed" class="${showCut ? "" : "on"}">Original photo</button>
+      <div class="seg" role="group" aria-label="Photo background">
+        <button type="button" id="mode-framed" class="${showCut ? "" : "on"}" aria-pressed="${!showCut}">As photographed</button>
+        <button type="button" id="mode-cut" class="${showCut ? "on" : ""}" aria-pressed="${!!showCut}" ${sh.cutBusy ? "disabled" : ""}>Black background</button>
       </div>
       <div class="status" id="cut-status" aria-live="polite">${cutStatusHTML(sh)}</div>
       ${sh.cutBusy ? "" : `<div class="small-actions">
-        ${!sh.cutUrl ? `<button type="button" class="btn" id="do-cut">Remove background</button>` : ""}
         <label class="btn file-btn">${ICON.camera} Replace photo<input type="file" accept="image/*" id="file-replace" aria-label="Replace photo"></label>
       </div>
-      ${!sh.cutUrl ? `<p class="muted" style="font-size:14px;margin:0">Removing the background is optional and free: it runs on this device and takes about 15 seconds. The first time, it downloads the tool (about 57 MB).</p>` : ""}`}
+      ${!sh.cutUrl ? `<p class="muted" style="font-size:14px;margin:0">${BLACK_BG_NOTE}</p>` : ""}`}
     </div>` : `
     <div class="photo-pick">
       ${ICON.camera.replace("<svg", '<svg width="40" height="40" style="color:var(--gold)"')}
@@ -1089,9 +1133,8 @@ function updatePhoto() {
     const el = document.getElementById(id);
     if (el) el.onchange = () => { const f = el.files && el.files[0]; el.value = ""; if (f) takePhoto(f); };
   }
-  const mc = $("#mode-cut"); if (mc) mc.onclick = () => { sh.displayMode = "cutout"; updatePhoto(); };
+  const mc = $("#mode-cut"); if (mc) mc.onclick = () => { if (sh.cutUrl) { sh.displayMode = "cutout"; updatePhoto(); } else runCutout(); };
   const mf = $("#mode-framed"); if (mf) mf.onclick = () => { sh.displayMode = "framed"; updatePhoto(); };
-  const dc = $("#do-cut"); if (dc) dc.onclick = runCutout;
 }
 function updateCutProgress() {
   const sh = S.sheet; const st = $("#cut-status"); if (sh && st) st.innerHTML = cutStatusHTML(sh);
@@ -1414,6 +1457,7 @@ async function saveSheet() {
     const now = new Date().toISOString();
     const id = sh.id || newId();
     const doc = Object.fromEntries(FIELDS.map((f) => [f, String(sh.draft[f] || "").trim()]));
+    doc.name = tidyMark(doc.name);
     Object.assign(doc, {
       originalAssetId, displayAssetId,
       displayMode: displayAssetId && sh.displayMode === "cutout" ? "cutout" : "framed",
@@ -1511,11 +1555,8 @@ function kitCardHTML(kind, k) {
       ${kit ? `<span class="sub">${esc(kit)}</span>` : ""}
       ${k.notes ? `<span class="sub">${esc(k.notes)}</span>` : ""}
     </button>
-    ${built.length ? `<div class="dupe">
-      <strong>You've built ${built.length} like this</strong>
-      <div class="dupe-list">${built.slice(0, 8).map((m) => `<button class="dupe-item" data-open="${esc(m.id)}">${stageHTML(m)}<span>${esc(m.name)}${m.scale ? " · " + esc(m.scale) : ""}</span></button>`).join("")}</div>
-    </div>` : ""}
-    ${elsewhere.length ? `<div class="notice">${esc(KINDS[other].already)}: ${elsewhere.map((x) => esc([x.name, kitLine(x)].filter(Boolean).join(", "))).join("; ")}</div>` : ""}
+    ${built.length ? `<button class="kit-note" data-open="${esc(built[0].id)}">${stageHTML(built[0])}<span>You've built ${built.length === 1 ? "one like this" : built.length + " like this"}: ${esc(built[0].name)}${built.length > 1 ? " and more" : ""}</span></button>` : ""}
+    ${elsewhere.length ? `<p class="kit-note plain">${esc(KINDS[other].already)}: ${elsewhere.map((x) => esc([x.name, kitLine(x)].filter(Boolean).join(", "))).join("; ")}</p>` : ""}
     ${edit ? `<div class="kit-actions">
       ${kind === "wishlist" ? `<button class="btn" data-bought="${esc(k.id)}">${ICON.box} I bought it</button>` : ""}
       <button class="btn green" data-built="${kind}:${esc(k.id)}">${ICON.check} I built it</button>
@@ -1560,12 +1601,9 @@ function viewKits() {
   else body = `<div class="kit-grid">${sortedKits(kind).map((k) => kitCardHTML(kind, k)).join("")}</div>`;
   const tabBtn = (k) => `<button type="button" id="kt-${k}" class="${k === kind ? "on" : ""}" aria-pressed="${k === kind}">${KINDS[k].title} <span class="num">(${S.kits[k].length})</span></button>`;
   return `
-    <div class="page-head">
-      <div><div class="eyebrow">Not built yet</div><h1>Kits</h1></div>
-      <div class="count-pill num"><b>${n}</b> ${n === 1 ? "kit" : "kits"}</div>
-    </div>
+    <div class="page-head"><h1>Kits</h1><p class="head-sub">Kits you own and kits you want, not built yet.</p></div>
     <div class="seg kit-switch" role="group" aria-label="Which list">${tabBtn("stash")}${tabBtn("wishlist")}</div>
-    ${canEdit && n ? `<button class="btn primary block" data-act="kit-add" style="margin-top:12px">${ICON.plus} ${esc(K.sheetNew)}</button>` : ""}
+    ${canEdit && n ? `<button class="btn block" data-act="kit-add" style="margin-top:12px">${ICON.plus} ${esc(K.sheetNew)}</button>` : ""}
     ${body}`;
 }
 
@@ -1683,7 +1721,7 @@ function updateKitPhoto() {
     <div class="preview">
       ${stageHTML({}, { src: black ? ks.cutUrl : ks.origUrl, mode: black ? "cutout" : "framed", alt: "Box photo" })}
       <div class="seg" role="group" aria-label="Photo background">
-        <button type="button" id="ks-as-taken" class="${black ? "" : "on"}" aria-pressed="${!black}">As taken</button>
+        <button type="button" id="ks-as-taken" class="${black ? "" : "on"}" aria-pressed="${!black}">As photographed</button>
         <button type="button" id="ks-black" class="${black ? "on" : ""}" aria-pressed="${!!black}" ${ks.cutBusy ? "disabled" : ""}>Black background</button>
       </div>
       <div class="status" id="ks-cut-status" aria-live="polite">${cutStatusHTML(ks)}</div>
@@ -1691,7 +1729,7 @@ function updateKitPhoto() {
         <label class="btn file-btn">${ICON.camera} Replace photo<input type="file" accept="image/*" id="ks-file-replace" aria-label="Replace box photo"></label>
         <button type="button" class="btn" id="ks-photo-remove">Remove photo</button>
       </div>
-      ${!ks.cutUrl ? `<p class="muted" style="font-size:14px;margin:0">Black background removes what's behind the box. It's free and runs on this phone; the first time it downloads the tool (about 57 MB).</p>` : ""}`}
+      ${!ks.cutUrl ? `<p class="muted" style="font-size:14px;margin:0">${BLACK_BG_NOTE}</p>` : ""}`}
     </div>` : `
     <div class="photo-pick">
       ${ICON.box.replace("<svg", '<svg width="40" height="40" style="color:var(--gold)"')}
@@ -1778,7 +1816,7 @@ function kitDoc(kind, d, existing) {
   const K = KINDS[kind];
   const now = new Date().toISOString();
   return {
-    name: d.name.trim(), kitBrand: d.kitBrand, kitNumber: d.kitNumber.trim(), scale: d.scale,
+    name: tidyMark(d.name.trim()), kitBrand: d.kitBrand, kitNumber: d.kitNumber.trim(), scale: d.scale,
     [K.flag]: d.flag === K.flagOn ? K.flagOn : K.flagOff, notes: d.notes.trim(),
     createdAt: existing?.createdAt || now, updatedAt: now,
   };
@@ -2141,8 +2179,8 @@ function deviceCardsHTML() {
       <p class="muted" style="font-size:15px">Your hangar is stored on this phone only. Save a backup file to iCloud Drive or Files now and then, so a lost phone doesn't mean a lost collection.</p>
       <div class="muted" id="bk-when" style="font-size:14px">${esc(backupAgeText())}</div>
       <div class="export-btns">
-        <button class="btn primary" id="bk-save">${ICON.box} Save backup</button>
-        <label class="btn file-btn">${ICON.image} Restore a backup<input type="file" accept=".zip,application/zip" id="bk-restore" aria-label="Restore a backup"></label>
+        <button class="btn primary" id="bk-save">${ICON.save} Save backup</button>
+        <label class="btn file-btn">${ICON.restore} Restore a backup<input type="file" accept=".zip,application/zip" id="bk-restore" aria-label="Restore a backup"></label>
       </div>
       <div class="status" id="bk-status" aria-live="polite"></div>
     </section>
@@ -2224,7 +2262,7 @@ function bindDeviceCards() {
     showDialog({
       title: "Restore this backup?",
       body: `It has ${n("models")} builds, ${n("stash")} stash kits and ${n("wishlist")} wishlist kits, saved ${new Date(d.exportedAt).toLocaleDateString()}. They're added to this phone; anything with the same ID is replaced. Nothing is deleted.`,
-      yes: "Restore", no: "Cancel",
+      yes: "Restore", no: "Cancel", tone: "primary",
       onYes: async (b) => { b.textContent = "Restoring…"; await P.restoreBackup(bk); toast("Backup restored"); },
     });
   };
@@ -2233,14 +2271,14 @@ function bindDeviceCards() {
 
 /* ---------- confirm dialog (the viewer blocks window.confirm) ---------- */
 function closeDialog() { $("#dlg").innerHTML = ""; }
-function showDialog({ title, body, yes, no, onYes }) {
+function showDialog({ title, body, yes, no, onYes, tone = "danger" }) {
   const box = $("#dlg");
   box.innerHTML = `<div class="dialog-backdrop" id="dlg-bg"></div>
     <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-d">
       <h2 id="dlg-t">${esc(title)}</h2>
       <p id="dlg-d">${esc(body)}</p>
       <div class="btns">
-        <button class="btn danger block" id="dlg-yes">${esc(yes)}</button>
+        <button class="btn ${tone === "primary" ? "primary" : "danger"} block" id="dlg-yes">${esc(yes)}</button>
         <button class="btn block" id="dlg-no">${esc(no)}</button>
       </div>
     </div>`;
