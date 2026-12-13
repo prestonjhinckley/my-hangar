@@ -25,7 +25,7 @@ img { max-width: 100%; }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 400 800; font-display: swap; src: url(fonts/inter-latin.woff2) format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 </style>
-<script>window.HANGAR_BUILD = "2026-10-18 22:45";</script>
+<script>window.HANGAR_BUILD = "2026-12-12 21:36";</script>
 <script src="platform.js"></script>
 </head>
 <body>
@@ -161,11 +161,9 @@ p { margin: 0; }
   object-fit: contain; font-size: 0;
 }
 .stage.cutout img { filter: drop-shadow(0 14px 14px var(--shadow)); }
-.stage.framed img {
-  left: 0; top: 0; width: 100%; height: 100%; object-fit: cover;
-  -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 45%, transparent 100%);
-  mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 45%, transparent 100%);
-}
+/* Framed (no cut-out): the whole photo, never cropped, over a blurred and darkened copy of itself */
+.stage.framed img { left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; }
+.stage.framed img.fill { z-index: 0; object-fit: cover; transform: scale(1.15); filter: blur(18px) brightness(0.38) saturate(0.85); }
 .stage .ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--fg-3); font-size: 14px; }
 
 /* AI badge */
@@ -575,11 +573,13 @@ function findDuplicates(draft, excludeId, list = S.models) {
 }
 
 /* ---------- rendering: stage ---------- */
+/* The blurred backdrop behind a framed photo; decorative, so hidden from screen readers. */
+const fillImg = (src, lazy = true) => `<img class="fill" src="${esc(src)}" alt="" aria-hidden="true"${lazy ? ' loading="lazy"' : ""} decoding="async">`;
 function stageHTML(m, opts = {}) {
   const cut = m.displayMode === "cutout" && m.displayAssetId;
   const src = opts.src || (cut ? blobUrl(m.displayAssetId) : blobUrl(m.originalAssetId));
   const mode = opts.mode || (cut ? "cutout" : "framed");
-  const img = src ? `<img src="${esc(src)}" alt="${esc(opts.alt ?? m.name ?? "Model")}" loading="lazy" decoding="async">` : `<div class="ph">No photo</div>`;
+  const img = src ? (mode === "framed" ? fillImg(src) : "") + `<img src="${esc(src)}" alt="${esc(opts.alt ?? m.name ?? "Model")}" loading="lazy" decoding="async">` : `<div class="ph">No photo</div>`;
   return `<div class="stage ${mode}">${img}</div>`;
 }
 
@@ -730,7 +730,11 @@ function viewDetail() {
     </div>
     <div class="stage hero ${hasCut && !S.heroShowOriginal ? "cutout" : "framed"}">
       ${hasCut ? `<button class="hero-btn" data-act="flip" aria-label="${S.heroShowOriginal ? "Show display image" : "Show original photo"}">` : ""}
-      ${m.originalAssetId || hasCut ? `<img src="${esc(S.heroShowOriginal || !hasCut ? blobUrl(m.originalAssetId) : blobUrl(m.displayAssetId))}" alt="${esc(m.name || "Model")}">` : `<div class="ph">No photo yet. Tap Edit to add one.</div>`}
+      ${m.originalAssetId || hasCut ? (() => {
+        const heroSrc = S.heroShowOriginal || !hasCut ? blobUrl(m.originalAssetId) : blobUrl(m.displayAssetId);
+        const framed = !(hasCut && !S.heroShowOriginal);
+        return (framed ? fillImg(heroSrc, false) : "") + `<img src="${esc(heroSrc)}" alt="${esc(m.name || "Model")}">`;
+      })() : `<div class="ph">No photo yet. Tap Edit to add one.</div>`}
       ${hasCut ? `</button>` : ""}
       ${badge}${dots}
     </div>
@@ -1846,11 +1850,15 @@ function stageJPEG(img, cut, w, h) {
       x.save(); x.shadowColor = "rgba(0,0,0,.6)"; x.shadowBlur = h * 0.04; x.shadowOffsetY = h * 0.03;
       x.drawImage(img, (w - iw) / 2, h * 0.07 + (bh - ih) / 2, iw, ih); x.restore();
     } else {
-      const s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
-      x.drawImage(img, (w - img.naturalWidth * s) / 2, (h - img.naturalHeight * s) / 2, img.naturalWidth * s, img.naturalHeight * s);
-      const v = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.62);
-      v.addColorStop(0, "rgba(9,10,13,0)"); v.addColorStop(1, "rgba(9,10,13,1)");
-      x.fillStyle = v; x.fillRect(0, 0, w, h);
+      // the whole photo, never cropped, over a blurred and darkened copy of itself
+      const cover = Math.max(w / img.naturalWidth, h / img.naturalHeight) * 1.15;
+      const tiny = document.createElement("canvas"); tiny.width = Math.max(8, Math.round(w / 28)); tiny.height = Math.max(8, Math.round(h / 28));
+      tiny.getContext("2d").drawImage(img, (tiny.width - img.naturalWidth * cover / 28) / 2, (tiny.height - img.naturalHeight * cover / 28) / 2, img.naturalWidth * cover / 28, img.naturalHeight * cover / 28);
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+      x.drawImage(tiny, 0, 0, w, h);
+      x.fillStyle = "rgba(9,10,13,0.62)"; x.fillRect(0, 0, w, h);
+      const fit = Math.min(w / img.naturalWidth, h / img.naturalHeight);
+      x.drawImage(img, (w - img.naturalWidth * fit) / 2, (h - img.naturalHeight * fit) / 2, img.naturalWidth * fit, img.naturalHeight * fit);
     }
   }
   return c.toDataURL("image/jpeg", 0.86);
